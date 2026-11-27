@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10110f" />
+  <meta name="description" content="A cinematic quiz platform for unforgettable live experiences." />
+  <title>Encore — Make the room come alive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #10110f;
+      --panel: #181a17;
+      --panel-2: #20221e;
+      --line: rgba(255,255,255,.09);
+      --muted: #9c9e96;
+      --text: #f5f4ed;
+      --lime: #d6ff62;
+      --purple: #26194f;
+      --orange: #ff9a68;
+      --cyan: #75d9e8;
+      --radius: 22px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); background: var(--bg);
+      font-family: "DM Sans", sans-serif; overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 75% -5%, rgba(171,146,255,.12), transparent 35%),
+        radial-gradient(ellipse at 3% 60%, rgba(214,255,98,.05), transparent 32%);
+    }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid var(--lime); outline-offset: 3px;
+    }
+    a { color: inherit; text-decoration: none; }
+    .app { min-height: 100vh; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; height: 76px; padding: 0 5.2%;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(16,17,15,.78); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display:flex; align-items:center; gap:11px; font: 800 20px Manrope,sans-serif; letter-spacing:-.8px; }
+    .brand-mark {
+      width: 30px; height:30px; display:grid; place-items:center; color:#151610;
+      background:var(--lime); border-radius:10px; transform:rotate(-8deg);
+      font-size:17px; box-shadow:0 0 25px rgba(214,255,98,.22);
+    }
+    .nav { display:flex; gap:6px; align-items:center; }
+    .nav button, .icon-btn {
+      border:0; color:var(--muted); background:transparent; padding:10px 13px;
+      border-radius:12px; transition:.2s var(--ease);
+    }
+    .nav button:hover, .nav button.active { color:var(--text); background:rgba(255,255,255,.07); }
+    .top-actions { display:flex; align-items:center; gap:9px; }
+    .pill-btn, .primary-btn, .secondary-btn, .quiet-btn {
+      border:1px solid var(--line); border-radius:13px; padding:11px 16px;
+      background:var(--panel); font-weight:700; transition:transform .2s var(--ease), background .2s;
+    }
+    .pill-btn:hover, .secondary-btn:hover, .quiet-btn:hover { background:#272923; transform:translateY(-2px); }
+    .primary-btn { border-color:var(--lime); background:var(--lime); color:#171911; }
+    .primary-btn:hover { background:#e2ff91; transform:translateY(-2px); box-shadow:0 8px 26px rgba(214,255,98,.16); }
+    .secondary-btn { background:var(--panel-2); }
+    .quiet-btn { background:transparent; color:var(--muted); }
+    .small-btn { padding:8px 11px; border-radius:10px; font-size:13px; }
+    .user-chip { border:1px solid var(--line); background:var(--panel); padding:7px 12px 7px 7px; border-radius:30px; display:flex; align-items:center; gap:9px; font-size:13px; }
+    .avatar { width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--purple);color:#17131f;font-weight:800; }
+    main { max-width:1420px; margin:auto; padding:36px 5.2% 72px; }
+    .view { display:none; animation:enter .42s var(--ease) both; }
+    .view.active { display:block; }
+    @keyframes enter { from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none} }
+    .eyebrow { color:var(--lime); font:500 11px "DM Mono",monospace; text-transform:uppercase; letter-spacing:1.6px; }
+    h1,h2,h3,p { margin-top:0; }
+    h1,h2,h3 { font-family:Manrope,sans-serif; letter-spacing:-1.3px; }
+    h1 { font-size:clamp(38px,5vw,68px); line-height:1.03; margin:13px 0 15px; }
+    h2 { font-size:clamp(27px,3vw,40px); margin-bottom:10px; }
+    h3 { font-size:19px; margin-bottom:8px; }
+    .muted { color:var(--muted); }
+    .small { font-size:13px; }
+    .mono { font-family:"DM Mono",monospace; }
+    .section-head { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:24px; }
+    .hero {
+      min-height:390px; padding:clamp(28px,5vw,64px); border:1px solid var(--line);
+      border-radius:30px; position:relative; overflow:hidden; display:flex; align-items:center;
+      background:linear-gradient(116deg,#1d201a 0%,#171915 55%,#211b2a 100%);
+    }
+    .hero::after {
+      content:""; position:absolute; width:410px;height:410px;right:5%;top:-80px;
+      border:1px solid rgba(214,255,98,.2);border-radius:50%;
+      box-shadow:0 0 0 35px rgba(214,255,98,.025),0 0 0 75px rgba(214,255,98,.02);
+      animation:orbit 26s linear infinite;
+    }
+    @keyframes orbit { to{transform:rotate(360deg)} }
+    .hero-content { max-width:650px; position:relative; z-index:1; }
+    .hero h1 span { color:var(--lime); }
+    .hero p { color:#b5b7ad; max-width:510px; font-size:16px; line-height:1.7; }
+    .hero-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:25px; }
+    .hero-note { display:flex; align-items:center; gap:8px; color:#aeb09f; font-size:12px; margin-top:23px; }
+    .live-dot { width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime); }
+    .hero-card {
+      position:absolute; right:8%; bottom:42px; z-index:1; width:245px; padding:20px;
+      border-radius:20px; background:rgba(27,29,25,.86); border:1px solid rgba(255,255,255,.15);
+      box-shadow:0 30px 70px rgba(0,0,0,.25); transform:rotate(4deg);
+      animation:float 5s ease-in-out infinite;
+    }
+    @keyframes float { 50%{transform:rotate(2deg) translateY(-9px)} }
+    .mini-rank { display:flex; justify-content:space-between; padding:10px 0; border-top:1px solid var(--line); font-size:13px; }
+    .rank-num { color:var(--lime); font-family:"DM Mono",monospace; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin:18px 0 36px; }
+    .stat-card, .panel, .quiz-card, .template-card {
+      border:1px solid var(--line); background:var(--panel); border-radius:var(--radius);
+    }
+    .stat-card { padding:18px 20px; }
+    .stat-label { color:var(--muted); font-size:12px; }
+    .stat-value { font:700 29px Manrope,sans-serif; margin-top:9px; }
+    .stat-foot { color:#a9aa9f; font-size:11px; margin-top:4px; }
+    .grid-2 { display:grid;grid-template-columns:1.35fr .85fr;gap:16px; }
+    .panel { padding:22px; }
+    .panel-head { display:flex;align-items:center;justify-content:space-between;margin-bottom:17px; }
+    .activity { display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line); }
+    .activity-icon { width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#282c22;color:var(--lime); }
+    .activity strong { display:block;font-size:13px; }
+    .activity span { color:var(--muted);font-size:11px; }
+    .activity-score { font:500 12px "DM Mono",monospace;color:var(--lime); }
+    .quiz-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:15px; }
+    .quiz-card { overflow:hidden; transition:.25s var(--ease); }
+    .quiz-card:hover { transform:translateY(-5px);border-color:rgba(214,255,98,.35); }
+    .quiz-art { height:145px; padding:16px; position:relative;overflow:hidden;display:flex;align-items:flex-end; }
+    .quiz-art::before { content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(255,255,255,.23);border-radius:50%;right:-25px;top:-65px;box-shadow:0 0 0 22px rgba(255,255,255,.04),0 0 0 48px rgba(255,255,255,.03); }
+    .art-purple { background:linear-gradient(135deg,#5947a8,#211d3c); }
+    .art-orange { background:linear-gradient(135deg,#9b4b2b,#382019); }
+    .art-blue { background:linear-gradient(135deg,#216a79,#142b35); }
+    .art-lime { background:linear-gradient(135deg,#758b32,#202718); }
+    .quiz-art .eyebrow { color:rgba(255,255,255,.8);position:relative; }
+    .quiz-card-body { padding:17px; }
+    .quiz-card-body h3 { font-size:17px; }
+    .card-meta { display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:12px 0 16px; }
+    .card-actions { display:flex;gap:8px; }
+    .card-actions button { flex:1; }
+    .template-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:13px; }
+    .template-card { padding:18px; transition:.2s; }
+    .template-card:hover { background:var(--panel-2); transform:translateY(-3px); }
+    .template-icon { font-size:22px;margin-bottom:14px; }
+    .template-card p { color:var(--muted);font-size:12px;line-height:1.55;min-height:38px; }
+    .editor-layout { display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);gap:17px;align-items:start; }
+    .field { margin:13px 0; }
+    .field label { display:flex;justify-content:space-between;gap:10px;color:#c5c6bd;font-size:12px;margin-bottom:7px; }
+    .field input, .field textarea, .field select, .join-input {
+      width:100%;border:1px solid var(--line);background:#11120f;color:var(--text);
+      border-radius:12px;padding:12px 13px;outline:none;
+    }
+    .field textarea { resize:vertical;min-height:80px;line-height:1.5; }
+    .field input:focus,.field textarea:focus { border-color:var(--lime); }
+    .editor-question { padding:20px;margin-bottom:12px; }
+    .question-top { display:flex;justify-content:space-between;align-items:center;margin-bottom:12px; }
+    .option-edit { display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:center;margin:8px 0; }
+    .option-edit input[type=radio] { accent-color:var(--lime);width:17px;height:17px; }
+    .option-edit input[type=text] { padding:10px 12px; }
+    .range-row { display:flex;gap:12px;align-items:center; }
+    input[type=range] { accent-color:var(--lime); }
+    .range-row input { flex:1; }
+    .timer-badge { border:1px solid var(--line);border-radius:9px;padding:7px 9px;color:var(--lime);font:12px "DM Mono",monospace; }
+    .validation { color:#ff9b86;font-size:12px;line-height:1.6; }
+    .preview-question { font:700 25px Manrope,sans-serif;line-height:1.3;margin:18px 0; }
+    .answer-preview { padding:13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;font-size:13px; }
+    .host-layout { display:grid;grid-template-columns:1fr 310px;gap:17px; }
+    .host-stage { min-height:440px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,rgba(171,146,255,.12),transparent 55%),var(--panel); }
+    .room-code { font:800 clamp(38px,7vw,68px) Manrope,sans-serif;letter-spacing:10px;color:var(--lime);margin:10px 0; }
+    .qr { background:#fff;border-radius:14px;padding:8px;width:132px;height:132px;margin:14px auto; }
+    .qr img { width:100%;height:100%;display:block; }
+    .player-list { display:flex;flex-direction:column;gap:9px;max-height:250px;overflow:auto; }
+    .player-row { display:flex;align-items:center;gap:10px;padding:9px;background:rgba(255,255,255,.035);border-radius:12px; }
+    .player-row .avatar { width:29px;height:29px;font-size:11px; }
+    .player-row span:last-child { margin-left:auto;color:var(--muted);font-size:11px; }
+    .host-controls { display:flex;gap:9px;justify-content:center;margin-top:18px; }
+    .game-wrap { max-width:830px;margin:0 auto; }
+    .game-top { display:flex;justify-content:space-between;align-items:center;margin-bottom:20px; }
+    .timer-ring { width:74px;height:74px;border-radius:50%;display:grid;place-items:center;border:4px solid var(--lime);font:700 21px "DM Mono",monospace;position:relative;box-shadow:0 0 26px rgba(214,255,98,.12); }
+    .timer-ring.urgent { border-color:var(--orange);color:var(--orange);animation:pulse .65s infinite alternate; }
+    @keyframes pulse { to{transform:scale(1.07);box-shadow:0 0 24px rgba(255,154,104,.28)} }
+    .progress { height:4px;background:#30322e;border-radius:6px;overflow:hidden;margin:17px 0; }
+    .progress > i { display:block;height:100%;width:0;background:var(--lime);transition:width .5s; }
+    .game-question { font:700 clamp(25px,4vw,42px) Manrope,sans-serif;line-height:1.2;letter-spacing:-1px;margin:28px 0; }
+    .answer-grid { display:grid;grid-template-columns:1fr 1fr;gap:11px; }
+    .game-answer { min-height:72px;text-align:left;padding:17px;border-radius:16px;border:1px solid var(--line);background:var(--panel);font-weight:600;transition:.18s var(--ease); }
+    .game-answer:hover:not(:disabled) { transform:translateY(-3px);background:#252820;border-color:rgba(214,255,98,.55); }
+    .game-answer .letter { display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:rgba(255,255,255,.08);margin-right:10px;font:12px "DM Mono",monospace;color:var(--lime); }
+    .game-answer.correct { border-color:var(--lime);background:rgba(214,255,98,.12); }
+    .game-answer.wrong { border-color:#ff755f;background:rgba(255,117,95,.1); }
+    .feedback { min-height:28px;margin-top:15px;color:var(--lime);font-weight:700; }
+    .leader-row { display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;padding:14px 12px;border-top:1px solid var(--line); }
+    .leader-row:first-child { border-top:0; }
+    .leader-place { color:var(--lime);font:500 14px "DM Mono",monospace; }
+    .leader-score { font:500 13px "DM Mono",monospace; }
+    .result-hero { text-align:center;padding:35px 20px;background:radial-gradient(ellipse at 50% 20%,rgba(214,255,98,.1),transparent 60%); }
+    .trophy { font-size:54px;filter:drop-shadow(0 0 20px rgba(214,255,98,.22)); }
+    .join-shell { max-width:500px;margin:45px auto; }
+    .join-card { padding:clamp(22px,5vw,38px);text-align:center; }
+    .join-card .brand { justify-content:center;margin-bottom:28px; }
+    .join-input { text-align:center;font:700 25px "DM Mono",monospace;letter-spacing:5px;text-transform:uppercase;margin:8px 0 12px; }
+    .nickname-input { text-align:left;font:500 16px "DM Sans",sans-serif;letter-spacing:0;text-transform:none; }
+    .join-card .primary-btn { width:100%;margin-top:8px; }
+    .landing { text-align:center;padding:70px 0 20px; }
+    .landing .hero { text-align:left;max-width:1180px;margin:0 auto;min-height:490px; }
+    .landing .hero-content { max-width:680px; }
+    .landing .hero h1 { font-size:clamp(48px,7vw,88px); }
+    .feature-strip { max-width:1180px;margin:22px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:13px;text-align:left; }
+    .feature { border:1px solid var(--line);background:var(--panel);padding:19px;border-radius:18px; }
+    .feature strong { display:block;margin:10px 0 5px; }
+    .feature p { color:var(--muted);font-size:12px;margin:0;line-height:1.55; }
+    .modal-backdrop { position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:50;display:none;align-items:center;justify-content:center;padding:18px; }
+    .modal-backdrop.open { display:flex; }
+    .modal { width:min(480px,100%);background:#1b1d19;border:1px solid var(--line);border-radius:24px;padding:26px;animation:enter .25s var(--ease);max-height:90vh;overflow:auto; }
+    .modal-head { display:flex;justify-content:space-between;align-items:center; }
+    .toast { position:fixed;left:50%;bottom:22px;z-index:70;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e1ff9a;color:#171911;border-radius:13px;padding:12px 17px;font-size:13px;font-weight:700;transition:.25s; }
+    .toast.show { transform:translate(-50%,0);opacity:1; }
+    .empty { text-align:center;color:var(--muted);padding:36px 15px; }
+    .divider { height:1px;background:var(--line);margin:18px 0; }
+    .switches { display:flex;gap:8px; }
+    .switches button { font-size:12px;padding:8px 10px; }
+    .switches button.on { color:var(--lime);border-color:rgba(214,255,98,.4); }
+    footer { border-top:1px solid var(--line);padding:20px 5.2%;color:var(--muted);font-size:11px;display:flex;justify-content:space-between; }
+    body.motion-off *, body.motion-off *::before, body.motion-off *::after { animation:none!important;transition:none!important;scroll-behavior:auto!important; }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important; } }
+    @media(max-width:900px) {
+      .hero-card { right:5%;opacity:.55;transform:scale(.88) rotate(4deg); }
+      .grid-2,.host-layout,.editor-layout { grid-template-columns:1fr; }
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .quiz-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media(max-width:620px) {
+      .topbar { height:65px;padding:0 4%; }
+      .nav { position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(16,17,15,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);justify-content:space-around;padding:5px 3px calc(5px + env(safe-area-inset-bottom)); }
+      .nav button { font-size:10px;padding:9px 5px; }
+      .top-actions .pill-btn { display:none; }
+      main { padding:25px 4% 92px; }
+      .hero { min-height:430px;padding:26px 22px;align-items:flex-start; }
+      .hero-card { right:6%;bottom:20px;opacity:.95;width:205px; }
+      .hero::after { right:-180px; }
+      .stats { gap:9px; }
+      .stat-card { padding:14px; }
+      .stat-value { font-size:24px; }
+      .quiz-grid,.template-grid { grid-template-columns:1fr; }
+      .feature-strip { grid-template-columns:1fr; }
+      .landing { padding-top:20px; }
+      .landing .hero { min-height:530px; }
+      .section-head { align-items:flex-start;flex-direction:column; }
+      .answer-grid { grid-template-columns:1fr; }
+      .game-answer { min-height:62px; }
+      .host-stage { min-height:400px; }
+      footer { padding-bottom:82px;gap:10px;flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#" onclick="go('home');return false"><span class="brand-mark">✳</span> encore</a>
+    <nav class="nav" aria-label="Main navigation">
+      <button data-view="home" onclick="go('home')">Home</button>
+      <button data-view="dashboard" onclick="go('dashboard')">Dashboard</button>
+      <button data-view="library" onclick="go('library')">My quizzes</button>
+      <button data-view="editor" onclick="newQuiz()">Create</button>
+      <button data-view="host" onclick="go('host')">Host</button>
+      <button data-view="join" onclick="go('join')">Join game</button>
+    </nav>
+    <div class="top-actions">
+      <button id="soundToggle" class="pill-btn small-btn" aria-pressed="false" onclick="toggleSound()">♫ Sound off</button>
+      <button id="motionToggle" class="pill-btn small-btn" aria-pressed="false" onclick="toggleMotion()">◌ Motion on</button>
+      <button class="pill-btn small-btn" onclick="openAuth()">Log in</button>
+      <div class="user-chip"><span class="avatar">A</span><span>Alex Morgan</span></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="view active" id="view-home">
+      <div class="landing">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="eyebrow">The room is yours · Make it count</div>
+            <h1>Make the room<br><span>come alive.</span></h1>
+            <p>Turn questions into moments people remember. Create a quiz, bring everyone in, and let the room take it from here.</p>
+            <div class="hero-actions">
+              <button class="primary-btn" onclick="newQuiz()">Create your first quiz&nbsp; ↗</button>
+              <button class="secondary-btn" onclick="go('join')">I have a room code</button>
+            </div>
+            <div class="hero-note"><i class="live-dot"></i> Built for classrooms, teams and everything in between</div>
+          </div>
+          <div class="hero-card">
+            <div class="eyebrow">Live right now</div>
+            <h3 style="margin:9px 0 14px">The Culture Edit</h3>
+            <div class="mini-rank"><span><span class="rank-num">01</span> &nbsp;Maya Chen</span><b>2,840</b></div>
+            <div class="mini-rank"><span><span class="rank-num">02</span> &nbsp;Theo Park</span><b>2,610</b></div>
+            <div class="mini-rank"><span><span class="rank-num">03</span> &nbsp;Nina K.</span><b>2,300</b></div>
+          </div>
+        </div>
+        <div class="feature-strip">
+          <div class="feature"><span class="eyebrow">01 · Create</span><strong>Good questions, beautifully told.</strong><p>Build a polished quiz in minutes. Four options, flexible timers, and instant preview.</p></div>
+          <div class="feature"><span class="eyebrow">02 · Gather</span><strong>One code. Everyone's in.</strong><p>Players join from their phones—no app, account or awkward setup required.</p></div>
+          <div class="feature"><span class="eyebrow">03 · Play</span><strong>Let the room take over.</strong><p>Live scoring, a ticking clock and a leaderboard that makes every answer count.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-dashboard">
+      <div class="section-head">
+        <div><div class="eyebrow">Friday, 27 November</div><h2>Good afternoon, Alex.</h2><p class="muted">Ready to make something happen?</p></div>
+        <button class="primary-btn" onclick="newQuiz()">＋ Create a quiz</button>
+      </div>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Quizzes created</div><div class="stat-value" id="statQuizzes">08</div><div class="stat-foot">Across your library</div></div>
+        <div class="stat-card"><div class="stat-label">Players reached</div><div class="stat-value">1,284</div><div class="stat-foot">↗ 18% this month</div></div>
+        <div class="stat-card"><div class="stat-label">Sessions hosted</div><div class="stat-value">24</div><div class="stat-foot">Since you joined</div></div>
+        <div class="stat-card"><div class="stat-label">Average score</div><div class="stat-value">76<span style="font-size:15px">%</span></div><div class="stat-foot">Across completed games</div></div>
+      </div>
+      <div class="section-head"><div><div class="eyebrow">Your collection</div><h2 style="font-size:26px">Pick up where you left off</h2></div><button class="quiet-btn small-btn" onclick="go('library')">View all quizzes →</button></div>
+      <div class="quiz-grid" id="dashboardQuizzes"></div>
+      <div class="grid-2" style="margin-top:18px">
+        <div class="panel"><div class="panel-head"><h3>Recent activity</h3><span class="muted small">This week</span></div>
+          <div class="activity"><div class="activity-icon">✦</div><div><strong>Design thinking warm-up</strong><span>Hosted · 32 players · 2 hours ago</span></div><div class="activity-score">+1 session</div></div>
+          <div class="activity"><div class="activity-icon">↗</div><div><strong>The Culture Edit</strong><span>Quiz updated · Yesterday</span></div><div class="activity-score">Draft saved</div></div>
+          <div class="activity"><div class="activity-icon">◎</div><div><strong>Team Trivia: Volume 02</strong><span>Hosted · 18 players · Tuesday</span></div><div class="activity-score">84% avg</div></div>
+        </div>
+        <div class="panel"><div class="eyebrow">Quick start</div><h3 style="margin-top:11px">Start with a little inspiration.</h3><p class="muted small" style="line-height:1.6">Choose a ready-made template, then make it yours.</p><button class="secondary-btn small-btn" onclick="go('library');document.getElementById('templates').scrollIntoView({behavior:'smooth'})">Browse templates →</button></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-library">
+      <div class="section-head"><div><div class="eyebrow">Your creative corner</div><h2>My quizzes</h2><p class="muted">A growing collection of moments worth sharing.</p></div><button class="primary-btn" onclick="newQuiz()">＋ New quiz</button></div>
+      <div class="quiz-grid" id="libraryQuizzes"></div>
+      <div class="section-head" id="templates" style="margin-top:42px"><div><div class="eyebrow">Made to get you going</div><h2 style="font-size:27px">Start with a template</h2></div></div>
+      <div class="template-grid" id="templateGrid"></div>
+    </section>
+
+    <section class="view" id="view-editor">
+      <div class="section-head"><div><div class="eyebrow">Creator studio</div><h2 id="editorHeading">Create your quiz</h2><p class="muted">A few great questions can change the energy in a room.</p></div>
+        <div style="display:flex;gap:8px"><button class="secondary-btn" onclick="previewQuiz()">Preview</button><button class="primary-btn" onclick="saveQuiz()">Save quiz</button></div>
+      </div>
+      <div class="editor-layout">
+        <div>
+          <div class="panel">
+            <div class="field"><label for="quizTitle">Quiz title</label><input id="quizTitle" maxlength="80" placeholder="e.g. The Culture Edit" /></div>
+            <div class="field"><label for="quizDescription">Description <span class="muted">Optional</span></label><textarea id="quizDescription" maxlength="220" placeholder="What's this quiz all about?"></textarea></div>
+          </div>
+          <div id="questionEditor" style="margin-top:14px"></div>
+          <button class="secondary-btn" style="width:100%;margin-top:3px" onclick="addQuestion()">＋ Add a question</button>
+          <p id="validation" class="validation" role="status" style="margin-top:12px"></p>
+        </div>
+        <aside>
+          <div class="panel">
+            <div class="eyebrow">Live preview</div><h3 style="margin-top:10px">On the big screen</h3>
+            <div class="divider"></div>
+            <div id="editorPreview"><div class="muted small">Your question preview appears here as you write.</div></div>
+            <div class="divider"></div>
+            <div class="field"><label>Quiz settings</label>
+              <div class="muted small" style="line-height:1.8">✓ Four answer choices per question<br>✓ Single correct answer<br>✓ Timer between 20–120 seconds<br>✓ Faster correct answers score higher</div>
+            </div>
+            <button class="quiet-btn small-btn" onclick="saveQuiz(true)">Save as draft</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-host">
+      <div class="section-head"><div><div class="eyebrow">Take the stage</div><h2>Host a live quiz</h2><p class="muted">Choose a quiz and bring the room together.</p></div></div>
+      <div class="host-layout">
+        <div class="panel host-stage" id="hostStage">
+          <div class="eyebrow">Your next great moment</div>
+          <h2 style="margin-top:15px">Ready when you are.</h2>
+          <p class="muted">Pick a quiz to create a room and invite your players.</p>
+          <div class="field" style="width:min(380px,100%);text-align:left"><label for="hostQuizSelect">Select a quiz</label><select id="hostQuizSelect"></select></div>
+          <button class="primary-btn" onclick="createRoom()">Create a room&nbsp; ↗</button>
+        </div>
+        <aside class="panel">
+          <div class="panel-head"><h3>Before you begin</h3><span class="eyebrow">Host tips</span></div>
+          <div class="activity"><div class="activity-icon">⌗</div><div><strong>Share the room code</strong><span>Players join at encore.game</span></div></div>
+          <div class="activity"><div class="activity-icon">◷</div><div><strong>Keep the pace</strong><span>Advance each question when ready</span></div></div>
+          <div class="activity"><div class="activity-icon">✧</div><div><strong>Enjoy the moment</strong><span>Watch the leaderboard come alive</span></div></div>
+          <p class="muted small" style="line-height:1.65;margin-top:18px">This is a local prototype. The host room and player screens are simulated in this browser.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-join">
+      <div class="join-shell"><div class="panel join-card">
+        <div class="brand"><span class="brand-mark">✳</span> encore</div>
+        <div class="eyebrow">Your moment starts here</div>
+        <h2 style="margin:10px 0">Join the room.</h2>
+        <p class="muted small">Enter the code shared by your host.</p>
+        <label class="sr-only" for="joinCode">Room code</label>
+        <input id="joinCode" class="join-input" maxlength="8" placeholder="ROOM CODE" autocomplete="off" />
+        <label class="sr-only" for="playerName">Your nickname</label>
+        <input id="playerName" class="join-input nickname-input" maxlength="20" placeholder="Your nickname" />
+        <button class="primary-btn" onclick="joinRoom()">Join the game&nbsp; ↗</button>
+        <p class="muted small" style="margin:16px 0 0">No account needed. Just bring your best guess.</p>
+      </div></div>
+    </section>
+
+    <section class="view" id="view-game">
+      <div class="game-wrap" id="gameContent"></div>
+    </section>
+
+    <section class="view" id="view-results">
+      <div class="game-wrap panel">
+        <div class="result-hero"><div class="trophy">✦</div><div class="eyebrow">That's a wrap</div><h2 style="margin:10px 0">The room showed up.</h2><p class="muted" id="resultSubtitle">Here are the final standings.</p></div>
+        <div id="finalLeaderboard"></div>
+        <div class="host-controls"><button class="secondary-btn" onclick="go('dashboard')">Back to dashboard</button><button class="primary-btn" onclick="replayQuiz()">Play again ↗</button></div>
+      </div>
+    </section>
+  </main>
+  <footer><span>© 2026 Encore Studio · Prototype</span><span>Made for moments that matter.</span></footer>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="presentation" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h3 id="modalTitle">Preview</h3><button class="icon-btn" aria-label="Close dialog" onclick="closeModal()">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const STORE_KEY = "encore.quizzes.v1";
+  const templates = [
+    { title:"The Culture Edit", category:"Pop culture", description:"A sharp, playful mix of music, film and internet moments.", color:"art-purple", icon:"✳", questions:[
+      q("Which artist released the album 'Midnights'?",["Taylor Swift","Dua Lipa","Billie Eilish","Olivia Rodrigo"],0,30),
+      q("What is the name of the coffee shop in Friends?",["Central Perk","Cafe Nervosa","Monk's","The Grind"],0,30),
+      q("Which film features the line 'Here's looking at you, kid'?",["Casablanca","Roman Holiday","The Apartment","Sunset Boulevard"],0,30)
+    ]},
+    { title:"The Big Pub Quiz", category:"General knowledge", description:"Classic trivia with a few unexpected turns.", color:"art-orange", icon:"◉", questions:[
+      q("What is the capital city of Portugal?",["Lisbon","Porto","Madrid","Seville"],0,25),
+      q("How many sides does a dodecagon have?",["12","10","14","16"],0,25),
+      q("Which planet has the most visible rings?",["Saturn","Jupiter","Neptune","Uranus"],0,25)
+    ]},
+    { title:"Team, Meet Your Brain", category:"Team building", description:"A warm-up for curious teams and big ideas.", color:"art-blue", icon:"◇", questions:[
+      q("What does the 'A' in SWOT analysis stand for?",["Threats","Action","Audience","Advantage"],0,40),
+      q("Which is the best first step in a brainstorm?",["Define the challenge","Pick a winner","Open a spreadsheet","Assign a deadline"],0,40),
+      q("How many minutes are in a quarter of an hour?",["15","10","20","25"],0,40)
+    ]},
+    { title:"Planet Earth, Actually", category:"Science", description:"A quick trip through the world we call home.", color:"art-lime", icon:"◎", questions:[
+      q("What is the largest ocean on Earth?",["Pacific","Atlantic","Indian","Arctic"],0,35),
+      q("Which gas do plants absorb from the atmosphere?",["Carbon dioxide","Oxygen","Nitrogen","Hydrogen"],0,35),
+      q("How many continents are commonly recognized?",["7","5","6","8"],0,35)
+    ]}
+  ];
+  function q(text, options, correct=0, timer=30) { return { text, options:[...options], correct, timer }; }
+  let quizzes = loadQuizzes();
+  let currentQuizId = null, editingQuiz = null, room = null, gameInterval = null, secondsLeft = 0, answered = false, soundOn=false, motionOn=true;
+  const samplePlayers = ["Maya Chen","Theo Park","Nina Kapoor","Jordan Lee","Sam Rivera","Ari Blake","Luca Moretti"];
+  function loadQuizzes() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+      return Array.isArray(saved) && saved.length ? saved : templates.map((t,i)=>({...structuredClone(t), id:"sample-"+i, status:"published", updated:"Updated today"}));
+    } catch { return templates.map((t,i)=>({...structuredClone(t), id:"sample-"+i, status:"published", updated:"Updated today"})); }
+  }
+  function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify(quizzes)); } catch(e) { toast("Couldn't save in this browser."); } }
+  function go(name) {
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    const target=document.getElementById("view-"+name);
+    if(target) target.classList.add("active");
+    document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+    if(name==="dashboard"||name==="library") renderQuizzes();
+    if(name==="host") renderHostSelect();
+    window.scrollTo({top:0,behavior:motionOn?"smooth":"auto"});
+  }
+  function newQuiz() {
+    editingQuiz={id:null,title:"",description:"",category:"My quiz",color:"art-purple",status:"draft",questions:[q("",["","","",""],0,30)]};
+    renderEditor(); go("editor");
+  }
+  function editQuiz(id) {
+    const found=quizzes.find(x=>x.id===id); if(!found)return;
+    editingQuiz=structuredClone(found); renderEditor(); go("editor");
+  }
+  function renderQuizzes() {
+    const cardHTML=quizzes.map((quiz)=>`
+      <article class="quiz-card">
+        <div class="quiz-art ${quiz.color||"art-purple"}"><div class="eyebrow">${escapeHTML(quiz.category||"My quiz")}</div></div>
+        <div class="quiz-card-body"><h3>${escapeHTML(quiz.title||"Untitled quiz")}</h3>
+        <p class="muted small">${escapeHTML(quiz.description||"Ready for your next room.")}</p>
+        <div class="card-meta"><span>${quiz.questions.length} questions</span><span>${escapeHTML(quiz.status||"draft")}</span></div>
+        <div class="card-actions"><button class="secondary-btn small-btn" onclick="editQuiz('${quiz.id}')">Edit</button><button class="secondary-btn small-btn" onclick="hostThis('${quiz.id}')">Host</button><button class="quiet-btn small-btn" aria-label="More options" onclick="duplicateQuiz('${quiz.id}')">Duplicate</button></div></div>
+      </article>`).join("");
+    document.getElementById("libraryQuizzes").innerHTML=cardHTML||'<div class="empty">No quizzes yet. Create your first one.</div>';
+    document.getElementById("dashboardQuizzes").innerHTML=quizzes.slice(0,3).map((quiz)=>`
+      <article class="quiz-card"><div class="quiz-art ${quiz.color||"art-purple"}"><div class="eyebrow">${escapeHTML(quiz.category||"My quiz")}</div></div><div class="quiz-card-body"><h3>${escapeHTML(quiz.title||"Untitled quiz")}</h3><div class="card-meta"><span>${quiz.questions.length} questions</span><span>${escapeHTML(quiz.status||"draft")}</span></div><div class="card-actions"><button class="secondary-btn small-btn" onclick="editQuiz('${quiz.id}')">Edit</button><button class="primary-btn small-btn" onclick="hostThis('${quiz.id}')">Host</button></div></div></article>`).join("");
+    document.getElementById("statQuizzes").textContent=String(Math.max(8,quizzes.length)).padStart(2,"0");
+    document.getElementById("templateGrid").innerHTML=templates.map((t,i)=>`
+      <article class="template-card"><div class="template-icon">${t.icon}</div><div class="eyebrow">${t.category}</div><h3 style="margin-top:8px">${t.title}</h3><p>${t.description}</p><button class="secondary-btn small-btn" onclick="useTemplate(${i})">Use template →</button></article>`).join("");
+  }
+  function useTemplate(index) {
+    editingQuiz={...structuredClone(templates[index]),id:null,status:"draft"};
+    editingQuiz.title += " — Copy"; renderEditor(); go("editor"); toast("Template added to your editor.");
+  }
+  function duplicateQuiz(id) {
+    const original=quizzes.find(x=>x.id===id); if(!original)return;
+    const copy=structuredClone(original); copy.id="q-"+Date.now();copy.title=original.title+" — Copy";copy.status="draft";
+    quizzes.unshift(copy);persist();renderQuizzes();toast("Quiz duplicated.");
+  }
+  function renderEditor() {
+    document.getElementById("editorHeading").textContent=editingQuiz.id?"Edit your quiz":"Create your quiz";
+    document.getElementById("quizTitle").value=editingQuiz.title||"";
+    document.getElementById("quizDescription").value=editingQuiz.description||"";
+    const container=document.getElementById("questionEditor");
+    container.innerHTML=editingQuiz.questions.map((question,index)=>`
+      <div class="panel editor-question">
+        <div class="question-top"><div class="eyebrow">Question ${index+1}</div><div style="display:flex;gap:6px"><button class="quiet-btn small-btn" onclick="duplicateQuestion(${index})">Duplicate</button><button class="quiet-btn small-btn" aria-label="Delete question ${index+1}" onclick="deleteQuestion(${index})">Remove</button></div></div>
+        <div class="field"><label for="qtext${index}">Question</label><textarea id="qtext${index}" maxlength="240" placeholder="Write a question people will love answering…" oninput="updateQuestion(${index},'text',this.value)">${escapeHTML(question.text)}</textarea></div>
+        <div class="field"><label>Four answer options <span class="muted">Select the correct answer</span></label>
+          ${question.options.map((option,opt)=>`<div class="option-edit"><input type="radio" name="correct${index}" ${question.correct===opt?"checked":""} aria-label="Mark option ${opt+1} as correct" onchange="updateQuestion(${index},'correct',${opt})"><input type="text" maxlength="100" value="${escapeAttr(option)}" placeholder="Answer option ${opt+1}" oninput="updateOption(${index},${opt},this.value)"></div>`).join("")}
+        </div>
+        <div class="field"><label for="timer${index}">Question timer <span>20–120 seconds</span></label><div class="range-row"><input id="timer${index}" type="range" min="20" max="120" step="5" value="${clamp(question.timer,20,120)}" oninput="updateQuestion(${index},'timer',Number(this.value))"><span class="timer-badge" id="timerValue${index}">${clamp(question.timer,20,120)} sec</span></div></div>
+      </div>`).join("");
+    container.querySelectorAll("textarea,input[type=text]").forEach(el=>el.addEventListener("input", updatePreview));
+    updatePreview();
+  }
+  function updateQuestion(index,key,value) {
+    if(!editingQuiz)return; editingQuiz.questions[index][key]=value;
+    if(key==="timer")document.getElementById("timerValue"+index).textContent=value+" sec";
+    updatePreview();
+  }
+  function updateOption(index,opt,value) { editingQuiz.questions[index].options[opt]=value;updatePreview(); }
+  function addQuestion() { editingQuiz.questions.push(q("",["","","",""],0,30));renderEditor(); }
+  function deleteQuestion(index) {
+    if(editingQuiz.questions.length===1){toast("A quiz needs at least one question.");return;}
+    editingQuiz.questions.splice(index,1);renderEditor();
+  }
+  function duplicateQuestion(index) { editingQuiz.questions.splice(index+1,0,structuredClone(editingQuiz.questions[index]));renderEditor(); }
+  function updatePreview() {
+    if(!editingQuiz)return;
+    const title=document.getElementById("quizTitle").value;
+    editingQuiz.title=title;editingQuiz.description=document.getElementById("quizDescription").value;
+    const question=editingQuiz.questions[0];
+    document.getElementById("editorPreview").innerHTML=question?.text
+      ? `<div class="eyebrow">${escapeHTML(title||"Your quiz")} · 01/${String(editingQuiz.questions.length).padStart(2,"0")}</div><div class="preview-question">${escapeHTML(question.text)}</div>${question.options.map((a,i)=>`<div class="answer-preview"><span class="eyebrow">${String.fromCharCode(65+i)}</span> &nbsp;${escapeHTML(a||"Answer option")}</div>`).join("")}`
+      : '<div class="muted small">Your question preview appears here as you write.</div>';
+  }
+  function validateQuiz(quiz) {
+    const errors=[];
+    if(!quiz.title.trim())errors.push("Add a quiz title.");
+    if(!quiz.questions.length)errors.push("Add at least one question.");
+    quiz.questions.forEach((question,i)=>{
+      if(!question.text.trim())errors.push(`Question ${i+1}: add question text.`);
+      if(question.options.length!==4)errors.push(`Question ${i+1}: exactly four options are required.`);
+      if(question.options.some(a=>!a.trim()))errors.push(`Question ${i+1}: fill in all four options.`);
+      if(new Set(question.options.map(a=>a.trim().toLowerCase())).size!==4)errors.push(`Question ${i+1}: answer options should be unique.`);
+      if(question.correct<0||question.correct>3)errors.push(`Question ${i+1}: choose one correct answer.`);
+      if(question.timer<20||question.timer>120)errors.push(`Question ${i+1}: timer must be 20–120 seconds.`);
+    });
+    return errors;
+  }
+  function saveQuiz(draft=false) {
+    if(!editingQuiz)return;
+    editingQuiz.title=document.getElementById("quizTitle").value.trim();
+    editingQuiz.description=document.getElementById("quizDescription").value.trim();
+    const errors=validateQuiz(editingQuiz);
+    const validation=document.getElementById("validation");
+    if(errors.length){validation.innerHTML=errors.map(escapeHTML).join("<br>");toast("A few details need your attention.");return;}
+    validation.textContent="";
+    editingQuiz.id=editingQuiz.id||"q-"+Date.now();
+    editingQuiz.status=draft?"draft":"published";
+    editingQuiz.updated="Just now";
+    const at=quizzes.findIndex(qz=>qz.id===editingQuiz.id);
+    if(at>=0)quizzes[at]=structuredClone(editingQuiz);else quizzes.unshift(structuredClone(editingQuiz));
+    currentQuizId=editingQuiz.id;persist();renderQuizzes();toast(draft?"Draft saved in this browser.":"Quiz saved.");
+    if(!draft)go("library");
+  }
+  function previewQuiz() {
+    editingQuiz.title=document.getElementById("quizTitle").value.trim()||"Your quiz";
+    const error=validateQuiz(editingQuiz);
+    if(error.length){document.getElementById("validation").innerHTML=error.map(escapeHTML).join("<br>");toast("Finish the questions to preview.");return;}
+    const question=editingQuiz.questions[0];
+    document.getElementById("modalTitle").textContent="Quiz preview";
+    document.getElementById("modalBody").innerHTML=`<div class="eyebrow">${escapeHTML(editingQuiz.title)} · ${editingQuiz.questions.length} questions</div><div class="preview-question">${escapeHTML(question.text)}</div>${question.options.map((a,i)=>`<div class="answer-preview">${String.fromCharCode(65+i)} &nbsp; ${escapeHTML(a)}</div>`).join("")}<p class="muted small" style="margin-top:14px">Question 1 of ${editingQuiz.questions.length} · ${question.timer} seconds</p>`;
+    openModal();
+  }
+  function hostThis(id) { currentQuizId=id;renderHostSelect();go("host");createRoom(); }
+  function renderHostSelect() {
+    const select=document.getElementById("hostQuizSelect");
+    select.innerHTML=quizzes.map(qz=>`<option value="${escapeAttr(qz.id)}">${escapeHTML(qz.title||"Untitled quiz")}</option>`).join("");
+    if(currentQuizId)select.value=currentQuizId;
+  }
+  function createRoom() {
+    const select=document.getElementById("hostQuizSelect");
+    const quiz=quizzes.find(qz=>qz.id===(currentQuizId||select.value));
+    if(!quiz){toast("Create or select a quiz first.");return;}
+    const errors=validateQuiz(quiz);
+    if(errors.length){toast("This quiz needs a little more editing first.");editQuiz(quiz.id);return;}
+    currentQuizId=quiz.id;
+    const code=randomCode();
+    room={code,quiz:structuredClone(quiz),players:samplePlayers.slice(0,5).map((name,i)=>({name,score:[2840,2610,2300,1880,1420][i],color:["#ab92ff","#75d9e8","#ff9a68","#d6ff62","#f28ec4"][i]})),locked:false,index:-1,started:false};
+    renderLobby();
+  }
+  function randomCode() { return Math.random().toString(36).slice(2,8).toUpperCase(); }
+  function renderLobby() {
+    const stage=document.getElementById("hostStage");
+    const joinURL=location.href.split("#")[0]+"#join?code="+room.code;
+    const qrURL="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent(joinURL);
+    stage.innerHTML=`<div class="eyebrow">Room is open · Share the code</div><h2 style="margin-top:12px">${escapeHTML(room.quiz.title)}</h2><div class="room-code">${room.code}</div><p class="muted small">Go to <strong>encore.game</strong> and enter this code</p><div class="qr"><img src="${qrURL}" alt="QR code to join room ${room.code}"></div><div class="host-controls"><button class="secondary-btn small-btn" onclick="copyCode()">Copy code</button><button class="secondary-btn small-btn" onclick="toggleLock()">${room.locked?"Unlock room":"Lock room"}</button><button class="primary-btn" onclick="startGame()">Start quiz&nbsp; ↗</button></div><p class="muted small" style="margin:13px 0 0">Prototype room · ${room.players.length} sample players</p>`;
+    document.querySelector(".host-layout aside").innerHTML=`<div class="panel-head"><h3>In the room</h3><span class="eyebrow" id="playerCount">${room.players.length} players</span></div><div class="player-list">${room.players.map((p,i)=>`<div class="player-row"><span class="avatar" style="background:${p.color}">${escapeHTML(p.name[0])}</span><strong style="font-size:13px">${escapeHTML(p.name)}</strong><button class="quiet-btn small-btn" aria-label="Remove ${escapeAttr(p.name)}" onclick="removePlayer(${i})">✕</button></div>`).join("")}</div><div class="divider"></div><p class="muted small">Players can join until you lock the room. Sample players are included to preview the host experience.</p>`;
+  }
+  function copyCode() { navigator.clipboard?.writeText(room.code).then(()=>toast("Room code copied.")).catch(()=>toast("Room code: "+room.code)); }
+  function toggleLock() { room.locked=!room.locked;renderLobby();toast(room.locked?"Room locked.":"Room is open."); }
+  function removePlayer(i) { room.players.splice(i,1);renderLobby();toast("Player removed from this prototype room."); }
+  function joinRoom() {
+    const code=document.getElementById("joinCode").value.trim().toUpperCase();
+    const name=document.getElementById("playerName").value.trim();
+    if(code.length<4){toast("Enter a valid room code.");return;}
+    if(!name){toast("Add a nickname to join.");document.getElementById("playerName").focus();return;}
+    if(room && code===room.code) {
+      if(room.locked){toast("This room is locked.");return;}
+      if(!room.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))room.players.push({name,score:0,color:"#d6ff62"});
+      if(room.started){playerName=name;startPlayerGame();}else {toast("You're in! Waiting for the host to start.");}
+    } else { toast("Room not found in this local prototype. Start a room from Host first."); }
+  }
+  let playerName="You";
+  function startGame() {
+    if(!room)return;
+    room.started=true;room.index=0;room.players.forEach(p=>p.score=p.score||0);
+    renderGame(true);go("game");
+  }
+  function startPlayerGame() {
+    playerName=document.getElementById("playerName").value.trim()||"You";
+    if(!room.started){toast("You're in the lobby. The host will start soon.");return;}
+    renderGame(false);go("game");
+  }
+  function renderGame(isHost) {
+    if(!room)return;
+    clearInterval(gameInterval);
+    const question=room.quiz.questions[room.index];
+    if(!question){showResults();return;}
+    answered=false;secondsLeft=question.timer;
+    const content=document.getElementById("gameContent");
+    const playerMode=!isHost;
+    content.innerHTML=`<div class="game-top"><div><div class="eyebrow">${isHost?"Host view":"Playing as "+escapeHTML(playerName)}</div><h3 style="margin:8px 0 0">${escapeHTML(room.quiz.title)}</h3></div><div class="timer-ring" id="timerRing" aria-label="Time remaining">${secondsLeft}</div></div><div class="progress"><i style="width:${((room.index+1)/room.quiz.questions.length)*100}%"></i></div><div class="eyebrow">Question ${room.index+1} <span class="muted">/ ${room.quiz.questions.length}</span></div><div class="game-question">${escapeHTML(question.text)}</div><div class="answer-grid">${question.options.map((option,i)=>`<button class="game-answer" id="answer${i}" onclick="submitAnswer(${i},${playerMode})"><span class="letter">${String.fromCharCode(65+i)}</span>${escapeHTML(option)}</button>`).join("")}</div><div class="feedback" id="feedback" aria-live="polite"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><span class="muted small">${room.players.length} players in this room</span>${isHost?`<button class="primary-btn" onclick="nextQuestion()">Next question&nbsp; →</button>`:`<button class="quiet-btn small-btn" onclick="go('results')">Leave game</button>`}</div>`;
+    gameInterval=setInterval(()=>{
+      secondsLeft=Math.max(0,secondsLeft-1);
+      const ring=document.getElementById("timerRing");if(!ring){clearInterval(gameInterval);return;}
+      ring.textContent=secondsLeft;if(secondsLeft<=8)ring.classList.add("urgent");
+      if(secondsLeft===0){clearInterval(gameInterval);if(!answered)document.getElementById("feedback").textContent="Time's up!";if(isHost)setTimeout(nextQuestion,1500);}
+    },1000);
+  }
+  function submitAnswer(optionIndex,playerMode=false) {
+    if(answered||!room)return;
+    answered=true;clearInterval(gameInterval);
+    const question=room.quiz.questions[room.index];
+    const correct=optionIndex===question.correct;
+    document.querySelectorAll(".game-answer").forEach((button,i)=>{
+      button.disabled=true;
+      if(i===question.correct)button.classList.add("correct");
+      else if(i===optionIndex)button.classList.add("wrong");
+    });
+    const feedback=document.getElementById("feedback");
+    feedback.textContent=correct?"That's right — nice one!":"Not quite. Keep your eyes on the next one.";
+    if(correct) {
+      const points=Math.round(1000*(.5+.5*(secondsLeft/question.timer)));
+      if(playerMode) {
+        const p=room.players.find(x=>x.name===playerName);if(p)p.score+=points;
+      } else {
+        const available=room.players.filter(p=>p.name!=="You");
+        const selected=available[Math.floor(Math.random()*Math.max(1,available.length))];
+        if(selected)selected.score+=points;
+      }
+      playTone();
+    }
+    if(!playerMode) setTimeout(()=>renderGame(true),1100);
+  }
+  function nextQuestion() {
+    if(!room)return;clearInterval(gameInterval);room.index++;
+    if(room.index>=room.quiz.questions.length){showResults();return;}
+    renderGame(true);
+  }
+  function showResults() {
+    clearInterval(gameInterval);
+    const sorted=[...room.players].sort((a,b)=>b.score-a.score);
+    document.getElementById("resultSubtitle").textContent=`${room.quiz.title} · ${room.players.length} players · ${room.quiz.questions.length} questions`;
+    document.getElementById("finalLeaderboard").innerHTML=sorted.map((p,i)=>`<div class="leader-row"><div class="leader-place">${String(i+1).padStart(2,"0")}</div><div style="display:flex;align-items:center;gap:10px"><span class="avatar" style="background:${p.color}">${escapeHTML(p.name[0])}</span><strong>${escapeHTML(p.name)}</strong>${i===0?'<span class="eyebrow">Winner</span>':""}</div><div class="leader-score">${p.score.toLocaleString()} pts</div></div>`).join("");
+    go("results");
+  }
+  function replayQuiz() { if(!room)return;room.players.forEach(p=>p.score=0);room.index=-1;room.started=false;go("host");renderLobby(); }
+  function openAuth() {
+    document.getElementById("modalTitle").textContent="Welcome back";
+    document.getElementById("modalBody").innerHTML=`<p class="muted small">Sign in to your Encore creator account.</p><div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" placeholder="you@example.com"></div><div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" placeholder="••••••••"></div><button class="primary-btn" style="width:100%;margin-top:8px" onclick="toast('Authentication will be connected to a backend.')">Log in</button><p class="muted small" style="text-align:center;margin:17px 0 0">New here? <a href="#" style="color:var(--lime)" onclick="signupUI();return false">Create an account</a></p>`;
+    openModal();
+  }
+  function signupUI() {
+    document.getElementById("modalTitle").textContent="Make it yours";
+    document.getElementById("modalBody").innerHTML=`<p class="muted small">Create an account to keep your quizzes close.</p><div class="field"><label for="signupName">Your name</label><input id="signupName" placeholder="Alex Morgan"></div><div class="field"><label for="signupEmail">Email address</label><input id="signupEmail" type="email" placeholder="you@example.com"></div><div class="field"><label for="signupPass">Password</label><input id="signupPass" type="password" placeholder="At least 8 characters"></div><button class="primary-btn" style="width:100%;margin-top:8px" onclick="toast('Signup UI is ready for backend integration.')">Create account</button><p class="muted small" style="text-align:center;margin:17px 0 0">Already have an account? <a href="#" style="color:var(--lime)" onclick="openAuth();return false">Log in</a></p>`;
+  }
+  function toggleSound() {
+    soundOn=!soundOn;const btn=document.getElementById("soundToggle");
+    btn.setAttribute("aria-pressed",String(soundOn));btn.textContent=soundOn?"♫ Sound on":"♫ Sound off";
+    if(soundOn)playTone();
+  }
+  function toggleMotion() {
+    motionOn=!motionOn;document.body.classList.toggle("motion-off",!motionOn);
+    const btn=document.getElementById("motionToggle");btn.setAttribute("aria-pressed",String(!motionOn));btn.textContent=motionOn?"◌ Motion on":"◌ Motion off";
+  }
+  function playTone() {
+    if(!soundOn)return;
+    try {
+      const ctx=new (window.AudioContext||window.webkitAudioContext)(),osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type="sine";osc.frequency.value=660;gain.gain.setValueAtTime(.08,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.22);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.23);
+    } catch {}
+  }
+  function openModal(){document.getElementById("modalBackdrop").classList.add("open");}
+  function closeModal(){document.getElementById("modalBackdrop").classList.remove("open");}
+  let toastTimer;
+  function toast(message) {
+    const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);
+  }
+  function clamp(n,min,max){return Math.min(max,Math.max(min,Number(n)||min));}
+  function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function escapeAttr(value){return escapeHTML(value);}
+  // Deep-copy fallback for browsers without structuredClone.
+  if(!window.structuredClone) window.structuredClone=(obj)=>JSON.parse(JSON.stringify(obj));
+
+  document.getElementById("quizTitle").addEventListener("input",updatePreview);
+  document.getElementById("quizDescription").addEventListener("input",updatePreview);
+  document.getElementById("joinCode").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""));
+  document.getElementById("joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("playerName").focus();});
+  document.getElementById("playerName").addEventListener("keydown",e=>{if(e.key==="Enter")joinRoom();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+  // Deep clone is initialized before loading template state.
+  renderQuizzes();
+  if(location.hash.startsWith("#join")) {
+    const match=location.hash.match(/code=([A-Za-z0-9]+)/);
+    if(match)document.getElementById("joinCode").value=match[1].toUpperCase();
+    go("join");
+  }
+</script>
+</body>
+</html>
